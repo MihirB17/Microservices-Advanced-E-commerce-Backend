@@ -1,0 +1,11 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: ServiceRegistry
+
+eureka:
+  client:
+    fetch-registry: false     # Do NOT fetch registry from others
+    register-with-eureka: false   # Do NOT register itself

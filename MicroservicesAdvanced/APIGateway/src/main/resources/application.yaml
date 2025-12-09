@@ -1,0 +1,68 @@
+server:
+  port: 2025
+
+spring:
+  application:
+    name: APIGATEWAY
+
+  cloud:
+    gateway:
+      routes:
+        - id: customer-service
+          uri: lb://CustomerService
+          predicates:
+            - Path=/customers/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: CustomerService
+                fallbackUri: forward:/customerfallback
+
+        - id: product-service
+          uri: lb://ProductService
+          predicates:
+            - Path=/products/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: ProductService
+                fallbackUri: forward:/productfallback
+
+        - id: order-service
+          uri: lb://OrderService
+          predicates:
+            - Path=/orders/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: OrderService
+                fallbackUri: forward:/orderfallback
+
+# ✅ Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      EmployeeService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      DepartmentService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
